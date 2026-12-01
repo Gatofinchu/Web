@@ -4,10 +4,35 @@
 
 const midi = (n) => 440 * 2 ** ((n - 69) / 12);
 
-export const CHANNELS = ['kick', 'snare', 'hat', 'bass', 'chords', 'melody', 'rain'];
+export const CHANNELS = ['kick', 'snare', 'clap', 'hat', 'bass', 'chords', 'melody', 'rain', 'crackle'];
 
-// Cada ambiente es solo datos: el mismo motor los toca todos
-export const PRESETS = {
+// Valores por defecto: cada estilo solo declara lo que cambia
+const DEFAULTS = {
+  swing: 0,
+  kick: [],
+  snare: [],
+  clap: [],
+  hat: [],
+  chordSteps: [],
+  chordLen: 4,
+  chordWave: 'triangle',
+  chordVol: 0.1,
+  chordAttack: 0.03,
+  bass: [],
+  bassMode: 'pattern', // 'pattern' toca la raíz; 'walk' recorre las notas del acorde (jazz)
+  bassShift: -24,
+  bassWave: 'triangle',
+  bassLen: 2,
+  bassVol: 0.25,
+  lead: 'none', // 'random' | 'arp' | 'none'
+  leadChance: 0,
+  leadWave: 'sine',
+  leadLen: 2,
+  leadVol: 0.15,
+};
+
+// Cada estilo es solo datos: el mismo motor los toca todos
+const STYLES = {
   lofi: {
     label: 'lo-fi',
     title: 'Flujo profundo',
@@ -21,11 +46,9 @@ export const PRESETS = {
     ],
     chordSteps: [0],
     chordLen: 15,
-    chordWave: 'triangle',
     chordVol: 0.12,
     chordAttack: 0.05,
     bass: [0, 10],
-    bassWave: 'triangle',
     bassLen: 5,
     bassVol: 0.3,
     kick: [0, 7, 10],
@@ -34,16 +57,13 @@ export const PRESETS = {
     lead: 'random',
     leadChance: 0.3,
     scale: [69, 72, 74, 76, 79, 81],
-    leadWave: 'sine',
-    leadLen: 2,
     leadVol: 0.22,
-    channels: ['kick', 'snare', 'hat', 'bass', 'chords', 'melody'],
+    channels: ['kick', 'snare', 'hat', 'bass', 'chords', 'melody', 'crackle'],
   },
   synth: {
     label: 'synthwave',
     title: 'Autopista nocturna',
     bpm: 112,
-    swing: 0,
     chords: [
       [69, 72, 76], // Am
       [65, 69, 72], // F
@@ -54,7 +74,6 @@ export const PRESETS = {
     chordLen: 6,
     chordWave: 'sawtooth',
     chordVol: 0.05,
-    chordAttack: 0.02,
     bass: [0, 2, 4, 6, 8, 10, 12, 14],
     bassWave: 'sawtooth',
     bassLen: 1.5,
@@ -67,11 +86,141 @@ export const PRESETS = {
     leadVol: 0.06,
     channels: ['kick', 'snare', 'hat', 'bass', 'chords', 'melody'],
   },
+  chiptune: {
+    label: 'chiptune',
+    title: 'Nivel 8-bit',
+    bpm: 140,
+    chords: [
+      [72, 76, 79], // C
+      [67, 71, 74], // G
+      [69, 72, 76], // Am
+      [65, 69, 72], // F
+    ],
+    chordSteps: [0, 8],
+    chordLen: 3,
+    chordWave: 'square',
+    chordVol: 0.03,
+    bass: [0, 4, 8, 12],
+    bassWave: 'square',
+    bassLen: 1.8,
+    bassVol: 0.08,
+    kick: [0, 8],
+    snare: [4, 12],
+    hat: [2, 6, 10, 14],
+    lead: 'arp',
+    leadWave: 'square',
+    leadVol: 0.05,
+    channels: ['kick', 'snare', 'hat', 'bass', 'chords', 'melody'],
+  },
+  jazz: {
+    label: 'jazz',
+    title: 'Café a medianoche',
+    bpm: 96,
+    swing: 0.5,
+    chords: [
+      [62, 65, 69, 72, 76], // Dm9
+      [55, 59, 65, 69, 76], // G13
+      [60, 64, 67, 71, 74], // Cmaj9
+      [57, 61, 64, 67, 70], // A7b9
+    ],
+    chordSteps: [0, 10],
+    chordLen: 3,
+    chordVol: 0.07,
+    bass: [0, 4, 8, 12],
+    bassMode: 'walk',
+    bassLen: 3.5,
+    bassVol: 0.3,
+    kick: [0, 8],
+    hat: [0, 4, 6, 8, 12, 14], // patrón de ride
+    lead: 'random',
+    leadChance: 0.25,
+    scale: [74, 77, 79, 81, 84, 86], // re dórico
+    leadVol: 0.16,
+    channels: ['kick', 'hat', 'bass', 'chords', 'melody', 'crackle'],
+  },
+  house: {
+    label: 'house',
+    title: 'Deploy en viernes',
+    bpm: 124,
+    chords: [
+      [69, 72, 76, 79],
+      [65, 69, 72, 76],
+      [67, 71, 74, 77],
+      [64, 67, 71, 74],
+    ],
+    chordSteps: [6, 14],
+    chordLen: 2,
+    chordWave: 'square',
+    chordVol: 0.035,
+    bass: [2, 6, 10, 14],
+    bassWave: 'sawtooth',
+    bassLen: 1.5,
+    bassVol: 0.12,
+    kick: [0, 4, 8, 12],
+    clap: [4, 12],
+    hat: [2, 6, 10, 14],
+    channels: ['kick', 'clap', 'hat', 'bass', 'chords'],
+  },
+  dnb: {
+    label: 'drum & bass',
+    title: 'Compilación rápida',
+    bpm: 172,
+    chords: [
+      [57, 60, 64], // Am
+      [52, 55, 59], // Em
+      [53, 57, 60], // F
+      [55, 59, 62], // G
+    ],
+    chordSteps: [0],
+    chordLen: 16,
+    chordWave: 'sine',
+    chordVol: 0.1,
+    chordAttack: 0.4,
+    bass: [0, 10],
+    bassWave: 'sawtooth',
+    bassLen: 6,
+    bassVol: 0.12,
+    kick: [0, 10],
+    snare: [4, 12],
+    hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    lead: 'random',
+    leadChance: 0.15,
+    scale: [69, 72, 74, 76, 79, 81],
+    leadWave: 'triangle',
+    leadVol: 0.12,
+    channels: ['kick', 'snare', 'hat', 'bass', 'chords', 'melody'],
+  },
+  trap: {
+    label: 'trap',
+    title: 'Bucle infinito',
+    bpm: 140,
+    chords: [
+      [57, 60, 64], // Am
+      [53, 57, 60], // F
+      [52, 55, 59], // Em
+      [52, 56, 59], // E
+    ],
+    chordSteps: [0],
+    chordLen: 16,
+    chordWave: 'sine',
+    chordVol: 0.1,
+    chordAttack: 0.3,
+    bass: [0, 7, 11], // 808: sigue al bombo
+    bassLen: 4,
+    bassVol: 0.35,
+    kick: [0, 7, 11],
+    clap: [8], // medio tiempo
+    hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
+    lead: 'random',
+    leadChance: 0.2,
+    scale: [81, 84, 88, 91, 93],
+    leadVol: 0.12,
+    channels: ['kick', 'clap', 'hat', 'bass', 'chords', 'melody'],
+  },
   ambient: {
-    label: 'ambient',
+    label: 'lluvia',
     title: 'Lluvia en la ventana',
     bpm: 66,
-    swing: 0,
     chords: [
       [57, 64, 67, 72],
       [53, 60, 64, 69],
@@ -87,9 +236,6 @@ export const PRESETS = {
     bassWave: 'sine',
     bassLen: 16,
     bassVol: 0.25,
-    kick: [],
-    snare: [],
-    hat: [],
     lead: 'random',
     leadChance: 0.12,
     scale: [69, 72, 76, 79, 81, 84],
@@ -100,16 +246,20 @@ export const PRESETS = {
   },
 };
 
+export const PRESETS = Object.fromEntries(
+  Object.entries(STYLES).map(([name, style]) => [name, { ...DEFAULTS, ...style }]),
+);
+
 let ctx = null;
 let master = null;
 let analyser = null;
 let levels = null;
 let noise = null;
-let rainSource = null;
+let loops = [];
 const channels = {};
 
 let preset = PRESETS.lofi;
-let enabled = new Set(preset.channels);
+const enabled = new Set(preset.channels);
 let bpm = preset.bpm;
 let volume = 0.8;
 let timer = null;
@@ -120,12 +270,12 @@ function ensureContext() {
   if (ctx) return;
   ctx = new (window.AudioContext || window.webkitAudioContext)();
 
-  // Cadena final: volumen → filtro lo-fi → compresor → analizador → altavoces
+  // Cadena final: volumen → filtro → compresor → analizador → altavoces
   master = ctx.createGain();
   master.gain.value = volume * 2;
   const lowpass = ctx.createBiquadFilter();
   lowpass.type = 'lowpass';
-  lowpass.frequency.value = 5000;
+  lowpass.frequency.value = 6000;
   const comp = ctx.createDynamicsCompressor();
   analyser = ctx.createAnalyser();
   analyser.fftSize = 256;
@@ -141,7 +291,7 @@ function ensureContext() {
     channels[name] = gain;
   }
 
-  // 2 s de ruido blanco, reutilizado por hi-hat, caja y lluvia
+  // 2 s de ruido blanco, reutilizado por charles, caja, palmas, lluvia y vinilo
   noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
   const data = noise.getChannelData(0);
   for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
@@ -194,21 +344,33 @@ function snare(t) {
   tone(190, t, 0.1, 'triangle', 0.25, channels.snare, 0.005);
 }
 
+// Palmas: tres golpes de ruido muy seguidos, como varias manos a la vez
+function clap(t) {
+  [0, 0.012, 0.024].forEach((d) => noiseHit(t + d, channels.clap, 'bandpass', 1200, 0.4, 0.03));
+  noiseHit(t + 0.03, channels.clap, 'bandpass', 1200, 0.3, 0.15);
+}
+
 function hat(t, vol) {
   noiseHit(t, channels.hat, 'highpass', 7000, vol, 0.05);
 }
 
-function startRain() {
-  rainSource = ctx.createBufferSource();
-  rainSource.buffer = noise;
-  rainSource.loop = true;
-  const filter = ctx.createBiquadFilter();
-  filter.type = 'lowpass';
-  filter.frequency.value = 1400;
-  const gain = ctx.createGain();
-  gain.gain.value = 0.3;
-  rainSource.connect(filter).connect(gain).connect(channels.rain);
-  rainSource.start();
+// Sonidos continuos: lluvia y siseo de vinilo
+function startLoops() {
+  const loop = (dest, type, freq, vol) => {
+    const src = ctx.createBufferSource();
+    src.buffer = noise;
+    src.loop = true;
+    const filter = ctx.createBiquadFilter();
+    filter.type = type;
+    filter.frequency.value = freq;
+    const gain = ctx.createGain();
+    gain.gain.value = vol;
+    src.connect(filter).connect(gain).connect(dest);
+    src.start();
+    loops.push(src);
+  };
+  loop(channels.rain, 'lowpass', 1400, 0.3);
+  loop(channels.crackle, 'bandpass', 3000, 0.025);
 }
 
 /* ---------- Secuenciador ---------- */
@@ -222,6 +384,7 @@ function playStep(s, t, sixteenth) {
 
   if (p.kick.includes(pos)) kick(t);
   if (p.snare.includes(pos)) snare(t);
+  if (p.clap.includes(pos)) clap(t);
   if (p.hat.includes(pos)) hat(t, pos % 4 === 0 ? 0.14 : 0.08);
 
   if (p.chordSteps.includes(pos)) {
@@ -231,22 +394,27 @@ function playStep(s, t, sixteenth) {
   }
 
   if (p.bass.includes(pos)) {
-    const octaveUp = p.bass.length > 2 && pos % 4 === 2 ? 12 : 0;
-    tone(midi(chord[0] - 24 + octaveUp), t, sixteenth * p.bassLen, p.bassWave, p.bassVol, channels.bass);
+    let note = chord[0];
+    if (p.bassMode === 'walk') {
+      // Bajo caminante: una nota del acorde distinta en cada tiempo
+      note = [chord[0], chord[2], chord[1], chord[3] ?? chord[1]][Math.floor(pos / 4)];
+    } else if (p.bass.length > 4 && pos % 4 === 2) {
+      note += 12; // octava arriba en los contratiempos (synthwave)
+    }
+    tone(midi(note + p.bassShift), t, sixteenth * p.bassLen, p.bassWave, p.bassVol, channels.bass);
   }
 
   if (p.lead === 'arp') {
     const n = chord[s % chord.length] + 12;
     tone(midi(n), t, sixteenth * 0.9, p.leadWave, p.leadVol, channels.melody, 0.005);
-  } else if (pos % 2 === 0 && Math.random() < p.leadChance) {
+  } else if (p.lead === 'random' && pos % 2 === 0 && Math.random() < p.leadChance) {
     const n = p.scale[Math.floor(Math.random() * p.scale.length)];
     tone(midi(n), t, sixteenth * p.leadLen, p.leadWave, p.leadVol, channels.melody);
   }
 
-  // Gotas sueltas sobre el ruido de lluvia
-  if (Math.random() < 0.15) {
-    tone(1800 + Math.random() * 2200, t, 0.05, 'sine', 0.05, channels.rain, 0.002);
-  }
+  // Gotas sueltas sobre la lluvia y chasquidos sueltos del vinilo
+  if (Math.random() < 0.15) tone(1800 + Math.random() * 2200, t, 0.05, 'sine', 0.05, channels.rain, 0.002);
+  if (Math.random() < 0.3) noiseHit(t + Math.random() * sixteenth, channels.crackle, 'highpass', 2500, 0.25, 0.008);
 }
 
 function schedule() {
@@ -270,17 +438,15 @@ export async function start() {
   await ctx.resume();
   nextTime = ctx.currentTime + 0.05;
   step = 0;
-  startRain();
+  startLoops();
   timer = setInterval(schedule, 25);
 }
 
 export function stop() {
   clearInterval(timer);
   timer = null;
-  if (rainSource) {
-    rainSource.stop();
-    rainSource = null;
-  }
+  loops.forEach((src) => src.stop());
+  loops = [];
   ctx?.suspend();
 }
 
