@@ -1,4 +1,5 @@
 import './styles.css';
+import { start, stop, setTempo, isPlaying } from './audio.js';
 
 const root = document.documentElement;
 
@@ -56,8 +57,24 @@ for (let i = 0; i < BARS; i++) {
   eq.append(bar);
 }
 
+/* ---------- Sonido ---------- */
+const playBtn = document.getElementById('play');
+
+playBtn.addEventListener('click', async () => {
+  if (isPlaying()) {
+    stop();
+    playBtn.textContent = '▶ Reproducir';
+    playBtn.setAttribute('aria-pressed', 'false');
+  } else {
+    await start();
+    playBtn.textContent = '■ Parar';
+    playBtn.setAttribute('aria-pressed', 'true');
+  }
+});
+
 function updateTempo() {
   const value = Number(bpm.value);
+  setTempo(value);
   bpmOut.textContent = `${value} BPM`;
   // A más BPM, más rápido se mueven las barras
   eq.style.setProperty('--eq-speed', `${(60 / value).toFixed(2)}s`);
