@@ -15,6 +15,9 @@ npm run build    # build de producción en dist/
 - **Tailwind v4 CSS-first.** Toda la configuración vive en `src/styles.css`: `@import "tailwindcss"`, `@custom-variant dark` y `@theme` con los tokens de color, tipografía y animación.
 - **Tokens propios.** Los colores (`ink`, `paper`, `night`, `accent`…), la anchura `max-w-page` y las sombras `shadow-pixel` son nombres de marca, no valores sueltos. Así `bg-accent` cambia en un solo sitio.
 - **Dirección visual.** Estética "terminal/pixel": bordes duros de 2px, sombras sin difuminado, tipografía mono para etiquetas y un equalizador interactivo (el tempo cambia la velocidad de las barras).
+- **Audio generativo.** `src/audio.js` sintetiza la música con Web Audio API (sin archivos): tres ambientes (lo-fi, synthwave, lluvia) definidos como datos, un secuenciador de 16 pasos y un `GainNode` por pista para el mezclador. El visualizador lee un `AnalyserNode`.
+- **Pomodoro.** `src/timer.js` cuenta con `Date.now()` para no desfasarse en segundo plano y avisa con una campanita.
+- **Estados con variantes de Tailwind.** Los botones de ambiente usan `aria-pressed:` y las pistas `has-checked:`, así el estilo sale del estado accesible y no de clases puestas a mano en JS.
 - **Accesibilidad.** Enlace "saltar al contenido", `aria-expanded` en el menú, `<details>` nativo para la FAQ y `prefers-reduced-motion`.
 - **Mobile-first.** Las clases base son de móvil; `sm:`, `md:` y `lg:` añaden columnas y espaciado. Las comprobaciones son 360, 768 y 1280 px.
 - **Flex vs. Grid.** Grid para estructuras de dos dimensiones (hero, funciones, la cuadrícula decorativa); flex para alinear elementos en una sola dirección (navegación, botones, precios).

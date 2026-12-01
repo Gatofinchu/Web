@@ -1,117 +1,320 @@
-// Música generativa lo-fi con Web Audio API. No usa archivos de audio.
-// Los navegadores solo dejan sonar tras un gesto del usuario, por eso se arranca con un botón.
+// Motor de música generativa con Web Audio API. No usa archivos de audio:
+// cada sonido se sintetiza con osciladores o con ruido blanco.
+// Los navegadores solo dejan sonar tras un gesto del usuario, por eso start() va en un botón.
 
-const CHORDS = [
-  [57, 60, 64, 67], // Am7
-  [53, 57, 60, 64], // Fmaj7
-  [55, 59, 62, 65], // G7
-  [52, 55, 59, 62], // Em7
-];
-const SCALE = [69, 72, 74, 76, 79, 81]; // pentatónica menor de La
 const midi = (n) => 440 * 2 ** ((n - 69) / 12);
+
+export const CHANNELS = ['kick', 'snare', 'hat', 'bass', 'chords', 'melody', 'rain'];
+
+// Cada ambiente es solo datos: el mismo motor los toca todos
+export const PRESETS = {
+  lofi: {
+    label: 'lo-fi',
+    title: 'Flujo profundo',
+    bpm: 82,
+    swing: 0.35,
+    chords: [
+      [69, 72, 76, 79], // Am7
+      [65, 69, 72, 76], // Fmaj7
+      [67, 71, 74, 77], // G7
+      [64, 67, 71, 74], // Em7
+    ],
+    chordSteps: [0],
+    chordLen: 15,
+    chordWave: 'triangle',
+    chordVol: 0.12,
+    chordAttack: 0.05,
+    bass: [0, 10],
+    bassWave: 'triangle',
+    bassLen: 5,
+    bassVol: 0.3,
+    kick: [0, 7, 10],
+    snare: [4, 12],
+    hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    lead: 'random',
+    leadChance: 0.3,
+    scale: [69, 72, 74, 76, 79, 81],
+    leadWave: 'sine',
+    leadLen: 2,
+    leadVol: 0.22,
+    channels: ['kick', 'snare', 'hat', 'bass', 'chords', 'melody'],
+  },
+  synth: {
+    label: 'synthwave',
+    title: 'Autopista nocturna',
+    bpm: 112,
+    swing: 0,
+    chords: [
+      [69, 72, 76], // Am
+      [65, 69, 72], // F
+      [60, 64, 67], // C
+      [67, 71, 74], // G
+    ],
+    chordSteps: [0, 8],
+    chordLen: 6,
+    chordWave: 'sawtooth',
+    chordVol: 0.05,
+    chordAttack: 0.02,
+    bass: [0, 2, 4, 6, 8, 10, 12, 14],
+    bassWave: 'sawtooth',
+    bassLen: 1.5,
+    bassVol: 0.12,
+    kick: [0, 4, 8, 12],
+    snare: [4, 12],
+    hat: [2, 6, 10, 14],
+    lead: 'arp',
+    leadWave: 'square',
+    leadVol: 0.06,
+    channels: ['kick', 'snare', 'hat', 'bass', 'chords', 'melody'],
+  },
+  ambient: {
+    label: 'ambient',
+    title: 'Lluvia en la ventana',
+    bpm: 66,
+    swing: 0,
+    chords: [
+      [57, 64, 67, 72],
+      [53, 60, 64, 69],
+      [48, 55, 64, 67],
+      [55, 62, 67, 71],
+    ],
+    chordSteps: [0],
+    chordLen: 18,
+    chordWave: 'sine',
+    chordVol: 0.14,
+    chordAttack: 0.9,
+    bass: [0],
+    bassWave: 'sine',
+    bassLen: 16,
+    bassVol: 0.25,
+    kick: [],
+    snare: [],
+    hat: [],
+    lead: 'random',
+    leadChance: 0.12,
+    scale: [69, 72, 76, 79, 81, 84],
+    leadWave: 'triangle',
+    leadLen: 8,
+    leadVol: 0.12,
+    channels: ['bass', 'chords', 'melody', 'rain'],
+  },
+};
 
 let ctx = null;
 let master = null;
+let analyser = null;
+let levels = null;
 let noise = null;
+let rainSource = null;
+const channels = {};
+
+let preset = PRESETS.lofi;
+let enabled = new Set(preset.channels);
+let bpm = preset.bpm;
+let volume = 0.8;
 let timer = null;
 let nextTime = 0;
 let step = 0;
-let bpm = 82;
 
-function tone(freq, t, dur, type, vol) {
+function ensureContext() {
+  if (ctx) return;
+  ctx = new (window.AudioContext || window.webkitAudioContext)();
+
+  // Cadena final: volumen → filtro lo-fi → compresor → analizador → altavoces
+  master = ctx.createGain();
+  master.gain.value = volume * 2;
+  const lowpass = ctx.createBiquadFilter();
+  lowpass.type = 'lowpass';
+  lowpass.frequency.value = 5000;
+  const comp = ctx.createDynamicsCompressor();
+  analyser = ctx.createAnalyser();
+  analyser.fftSize = 256;
+  analyser.smoothingTimeConstant = 0.75;
+  levels = new Uint8Array(analyser.frequencyBinCount);
+  master.connect(lowpass).connect(comp).connect(analyser).connect(ctx.destination);
+
+  // Un GainNode por pista: apagar una pista es poner su ganancia a 0
+  for (const name of CHANNELS) {
+    const gain = ctx.createGain();
+    gain.gain.value = enabled.has(name) ? 1 : 0;
+    gain.connect(master);
+    channels[name] = gain;
+  }
+
+  // 2 s de ruido blanco, reutilizado por hi-hat, caja y lluvia
+  noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+  const data = noise.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+}
+
+/* ---------- Instrumentos ---------- */
+
+function tone(freq, t, dur, type, vol, dest, attack = 0.03) {
   const osc = ctx.createOscillator();
   const gain = ctx.createGain();
   osc.type = type;
   osc.frequency.value = freq;
   gain.gain.setValueAtTime(0, t);
-  gain.gain.linearRampToValueAtTime(vol, t + 0.03);
-  gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  osc.connect(gain).connect(master);
+  gain.gain.linearRampToValueAtTime(vol, t + attack);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(dur, attack + 0.05));
+  osc.connect(gain).connect(dest);
   osc.start(t);
-  osc.stop(t + dur + 0.05);
+  osc.stop(t + dur + 0.1);
 }
 
 function kick(t) {
   const osc = ctx.createOscillator();
   const gain = ctx.createGain();
-  osc.frequency.setValueAtTime(130, t);
-  osc.frequency.exponentialRampToValueAtTime(42, t + 0.18);
+  osc.type = 'triangle';
+  osc.frequency.setValueAtTime(160, t);
+  osc.frequency.exponentialRampToValueAtTime(50, t + 0.18);
   gain.gain.setValueAtTime(0.9, t);
-  gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
-  osc.connect(gain).connect(master);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
+  osc.connect(gain).connect(channels.kick);
   osc.start(t);
-  osc.stop(t + 0.3);
+  osc.stop(t + 0.32);
 }
 
-function hat(t) {
+function noiseHit(t, dest, filterType, freq, vol, dur) {
   const src = ctx.createBufferSource();
   const filter = ctx.createBiquadFilter();
   const gain = ctx.createGain();
   src.buffer = noise;
-  filter.type = 'highpass';
-  filter.frequency.value = 7000;
-  gain.gain.setValueAtTime(0.12, t);
-  gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
-  src.connect(filter).connect(gain).connect(master);
-  src.start(t);
-  src.stop(t + 0.06);
+  filter.type = filterType;
+  filter.frequency.value = freq;
+  gain.gain.setValueAtTime(vol, t);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  src.connect(filter).connect(gain).connect(dest);
+  src.start(t, Math.random() * 1.5); // empieza en un punto distinto del ruido cada vez
+  src.stop(t + dur + 0.02);
 }
 
-function playStep(s, t, eighth) {
-  const pos = s % 16;
-  if (pos === 0 || pos === 6 || pos === 8 || pos === 11) kick(t);
-  if (pos % 2 === 1) hat(t);
+function snare(t) {
+  noiseHit(t, channels.snare, 'bandpass', 1800, 0.45, 0.18);
+  tone(190, t, 0.1, 'triangle', 0.25, channels.snare, 0.005);
+}
 
-  if (pos % 8 === 0) {
-    const chord = CHORDS[Math.floor(s / 8) % CHORDS.length];
-    chord.forEach((n) => tone(midi(n), t, eighth * 7.5, 'triangle', 0.05));
+function hat(t, vol) {
+  noiseHit(t, channels.hat, 'highpass', 7000, vol, 0.05);
+}
+
+function startRain() {
+  rainSource = ctx.createBufferSource();
+  rainSource.buffer = noise;
+  rainSource.loop = true;
+  const filter = ctx.createBiquadFilter();
+  filter.type = 'lowpass';
+  filter.frequency.value = 1400;
+  const gain = ctx.createGain();
+  gain.gain.value = 0.3;
+  rainSource.connect(filter).connect(gain).connect(channels.rain);
+  rainSource.start();
+}
+
+/* ---------- Secuenciador ---------- */
+
+function playStep(s, t, sixteenth) {
+  const p = preset;
+  const pos = s % 16; // 16 semicorcheas = 1 compás
+  const chord = p.chords[Math.floor(s / 16) % p.chords.length];
+
+  if (pos % 4 === 2) t += p.swing * sixteenth; // swing: retrasa los contratiempos
+
+  if (p.kick.includes(pos)) kick(t);
+  if (p.snare.includes(pos)) snare(t);
+  if (p.hat.includes(pos)) hat(t, pos % 4 === 0 ? 0.14 : 0.08);
+
+  if (p.chordSteps.includes(pos)) {
+    chord.forEach((n) =>
+      tone(midi(n), t, sixteenth * p.chordLen, p.chordWave, p.chordVol, channels.chords, p.chordAttack),
+    );
   }
-  if (pos % 2 === 0 && Math.random() < 0.5) {
-    const n = SCALE[Math.floor(Math.random() * SCALE.length)];
-    tone(midi(n), t, eighth * 2, 'sine', 0.08);
+
+  if (p.bass.includes(pos)) {
+    const octaveUp = p.bass.length > 2 && pos % 4 === 2 ? 12 : 0;
+    tone(midi(chord[0] - 24 + octaveUp), t, sixteenth * p.bassLen, p.bassWave, p.bassVol, channels.bass);
+  }
+
+  if (p.lead === 'arp') {
+    const n = chord[s % chord.length] + 12;
+    tone(midi(n), t, sixteenth * 0.9, p.leadWave, p.leadVol, channels.melody, 0.005);
+  } else if (pos % 2 === 0 && Math.random() < p.leadChance) {
+    const n = p.scale[Math.floor(Math.random() * p.scale.length)];
+    tone(midi(n), t, sixteenth * p.leadLen, p.leadWave, p.leadVol, channels.melody);
+  }
+
+  // Gotas sueltas sobre el ruido de lluvia
+  if (Math.random() < 0.15) {
+    tone(1800 + Math.random() * 2200, t, 0.05, 'sine', 0.05, channels.rain, 0.002);
   }
 }
 
 function schedule() {
-  const eighth = 60 / bpm / 2;
-  // Programa con 200 ms de adelanto para que el ritmo no se entrecorte
-  while (nextTime < ctx.currentTime + 0.2) {
-    playStep(step, nextTime, eighth);
-    nextTime += eighth;
+  const sixteenth = 60 / bpm / 4;
+  // Programa con 120 ms de adelanto: el reloj de audio es preciso, setInterval no
+  while (nextTime < ctx.currentTime + 0.12) {
+    playStep(step, nextTime, sixteenth);
+    nextTime += sixteenth;
     step += 1;
   }
 }
+
+/* ---------- API pública ---------- */
 
 export function isPlaying() {
   return timer !== null;
 }
 
 export async function start() {
-  if (!ctx) {
-    ctx = new (window.AudioContext || window.webkitAudioContext)();
-    master = ctx.createGain();
-    master.gain.value = 0.7;
-    const lowpass = ctx.createBiquadFilter(); // suaviza el sonido para dar aire lo-fi
-    lowpass.type = 'lowpass';
-    lowpass.frequency.value = 2800;
-    master.connect(lowpass).connect(ctx.destination);
-
-    noise = ctx.createBuffer(1, ctx.sampleRate * 0.1, ctx.sampleRate);
-    const data = noise.getChannelData(0);
-    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
-  }
+  ensureContext();
   await ctx.resume();
   nextTime = ctx.currentTime + 0.05;
   step = 0;
-  timer = setInterval(schedule, 50);
+  startRain();
+  timer = setInterval(schedule, 25);
 }
 
 export function stop() {
   clearInterval(timer);
   timer = null;
-  if (ctx) ctx.suspend();
+  if (rainSource) {
+    rainSource.stop();
+    rainSource = null;
+  }
+  ctx?.suspend();
 }
 
 export function setTempo(value) {
   bpm = value;
+}
+
+export function setVolume(value) {
+  volume = value;
+  if (master) master.gain.setTargetAtTime(value * 2, ctx.currentTime, 0.05);
+}
+
+export function setChannel(name, on) {
+  if (on) enabled.add(name);
+  else enabled.delete(name);
+  // Rampa corta para que no haga "clic" al cortar
+  if (channels[name]) channels[name].gain.setTargetAtTime(on ? 1 : 0, ctx.currentTime, 0.03);
+}
+
+export function setPreset(name) {
+  preset = PRESETS[name];
+  bpm = preset.bpm;
+  return preset;
+}
+
+export function getLevels() {
+  if (!analyser || !isPlaying()) return null;
+  analyser.getByteFrequencyData(levels);
+  return levels;
+}
+
+// Campanita de fin de Pomodoro: suena aunque la música esté parada
+export async function chime() {
+  ensureContext();
+  await ctx.resume();
+  [76, 79, 84].forEach((n, i) => tone(midi(n), ctx.currentTime + i * 0.22, 1.4, 'sine', 0.3, master));
 }

@@ -1,5 +1,6 @@
 import './styles.css';
-import { start, stop, setTempo, isPlaying } from './audio.js';
+import * as audio from './audio.js';
+import { initTimer } from './timer.js';
 
 const root = document.documentElement;
 
@@ -41,44 +42,109 @@ menu.addEventListener('click', (e) => {
   }
 });
 
-/* ---------- Equalizador interactivo ---------- */
+/* ---------- Visualizador ---------- */
 const eq = document.getElementById('eq');
-const bpm = document.getElementById('bpm');
-const bpmOut = document.getElementById('bpm-out');
-const BARS = 20;
+const BARS = 24;
+const bars = [];
 
 for (let i = 0; i < BARS; i++) {
   const bar = document.createElement('span');
-  bar.className =
-    'animate-eq h-full flex-1 origin-bottom rounded-sm bg-accent dark:bg-accent-night';
-  // Retraso y duración distintos por barra para que no vayan sincronizadas
+  bar.className = 'animate-eq h-full flex-1 origin-bottom rounded-sm bg-accent-night';
   bar.style.animationDelay = `${(i * 137) % 700}ms`;
-  bar.style.animationDuration = `calc(var(--eq-speed, 0.9s) * ${0.7 + (i % 5) * 0.15})`;
   eq.append(bar);
+  bars.push(bar);
 }
 
-/* ---------- Sonido ---------- */
-const playBtn = document.getElementById('play');
+// Con música: cada barra lee una banda de frecuencias del analizador.
+// Sin música: animación CSS de reposo (animate-eq).
+function draw() {
+  const levels = audio.getLevels();
+  if (!levels) return;
+  bars.forEach((bar, i) => {
+    const bin = Math.round(1 + (i / BARS) ** 1.6 * 34); // más barras para graves que para agudos
+    bar.style.transform = `scaleY(${Math.max(0.04, levels[bin] / 255)})`;
+  });
+  requestAnimationFrame(draw);
+}
 
-playBtn.addEventListener('click', async () => {
-  if (isPlaying()) {
-    stop();
-    playBtn.textContent = '▶ Reproducir';
-    playBtn.setAttribute('aria-pressed', 'false');
-  } else {
-    await start();
-    playBtn.textContent = '■ Parar';
-    playBtn.setAttribute('aria-pressed', 'true');
+/* ---------- Reproductor ---------- */
+const playBtn = document.getElementById('play');
+const bpm = document.getElementById('bpm');
+const bpmOut = document.getElementById('bpm-out');
+const vol = document.getElementById('vol');
+const volOut = document.getElementById('vol-out');
+const presetBtns = [...document.querySelectorAll('[data-preset]')];
+const channelInputs = [...document.querySelectorAll('input[name="channel"]')];
+const nowTitle = document.getElementById('now-title');
+const nowMeta = document.getElementById('now-meta');
+let current = audio.PRESETS.lofi;
+
+function setPlayingUI(on) {
+  playBtn.textContent = on ? '■ Parar' : '▶ Reproducir';
+  playBtn.setAttribute('aria-pressed', String(on));
+  bars.forEach((bar) => {
+    bar.classList.toggle('animate-eq', !on); // la animación CSS taparía el transform del analizador
+    if (!on) bar.style.transform = '';
+  });
+  if (on) requestAnimationFrame(draw);
+}
+
+async function togglePlay() {
+  if (audio.isPlaying()) {
+    audio.stop();
+    setPlayingUI(false);
+    return;
   }
-});
+  try {
+    await audio.start();
+    setPlayingUI(true);
+  } catch (err) {
+    console.error('Audio:', err);
+    playBtn.textContent = 'Error de audio (mira la consola)';
+  }
+}
+
+function updateNowPlaying() {
+  nowTitle.textContent = current.title;
+  nowMeta.textContent = `${current.label} · ${bpm.value} BPM`;
+}
 
 function updateTempo() {
-  const value = Number(bpm.value);
-  setTempo(value);
-  bpmOut.textContent = `${value} BPM`;
-  // A más BPM, más rápido se mueven las barras
-  eq.style.setProperty('--eq-speed', `${(60 / value).toFixed(2)}s`);
+  audio.setTempo(Number(bpm.value));
+  bpmOut.textContent = `${bpm.value} BPM`;
+  updateNowPlaying();
 }
 
+function selectPreset(name) {
+  current = audio.setPreset(name);
+  presetBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.preset === name)));
+  bpm.value = current.bpm;
+  channelInputs.forEach((input) => {
+    input.checked = current.channels.includes(input.value);
+    audio.setChannel(input.value, input.checked);
+  });
+  updateTempo();
+}
+
+playBtn.addEventListener('click', togglePlay);
 bpm.addEventListener('input', updateTempo);
-updateTempo();
+vol.addEventListener('input', () => {
+  audio.setVolume(vol.value / 100);
+  volOut.textContent = `${vol.value} %`;
+});
+presetBtns.forEach((btn) => btn.addEventListener('click', () => selectPreset(btn.dataset.preset)));
+channelInputs.forEach((input) =>
+  input.addEventListener('change', () => audio.setChannel(input.value, input.checked)),
+);
+
+// Espacio = play/pausa, salvo si el foco está en un control (ahí el espacio ya hace algo)
+document.addEventListener('keydown', (e) => {
+  if (e.code !== 'Space' || e.target.closest('input, button, a, summary, textarea')) return;
+  e.preventDefault();
+  togglePlay();
+});
+
+selectPreset('lofi');
+
+/* ---------- Pomodoro ---------- */
+initTimer({ onFinish: () => audio.chime() });
