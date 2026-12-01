@@ -1,0 +1,43 @@
+@import "tailwindcss";
+
+/* Modo oscuro activado por la clase .dark en <html> (la controla main.js) */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  /* Color: tokens propios de la marca Zumbido */
+  --color-ink: #0d0b09;
+  --color-paper: #fbf6ee;
+  --color-surface: #ffffff;
+  --color-surface-dark: #17130f;
+  --color-line: #e6dccd;
+  --color-line-dark: #3a3129;
+  --color-muted: #6b6258;
+  --color-muted-dark: #b3a89a;
+  --color-accent: #d9480f;
+  --color-accent-dark: #ffa35c;
+  --color-accent-soft: #ffe3cf;
+
+  /* Tipografía */
+  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  /* Reto bonus: animación de entrada registrada como utilidad animate-rise */
+  --animate-rise: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+/* Respeta a quien pide menos movimiento */
+@media (prefers-reduced-motion: reduce) {
+  .animate-rise {
+    animation: none;
+  }
+}
