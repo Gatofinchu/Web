@@ -32,10 +32,11 @@ npm run build    # build de producción en dist/
 - Partes generadas con IA: Código
 - Prompts reales usados: "Metamos más música y mas instrumentos"
 - Cómo verifiqué lo generado: He abierto personalmente la página según cada cambio
+- Escrito a mano: Cosas del README
 
 ## Autopsia
 
 
 
-1. [Decisión 1] · Alternativa descartada: Que no se escuchase, solo poder ver el beat, era lo más sencillo, pero decidí que quedaba mejor con más música
-2. [Decisión 2] · Alternativa descartada: Tener el fondo de mas colores, se saturaba y decidí dejar los que están
+11. **Sonido real generado con Web Audio en vez de solo una animación.** Alternativa descartada: que las barras solo se movieran sin sonar. Era más sencillo, pero la demo no demostraba nada. También descarté usar archivos MP3, porque no se podría cambiar el tempo ni quitar pistas en directo.
+2. **Pocos colores en `@theme` (negro, crema y un naranja de acento).** Alternativa descartada: un fondo con más colores. Se saturaba y además había que comprobar el contraste de cada color en los dos temas.
