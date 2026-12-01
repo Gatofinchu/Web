@@ -26,17 +26,16 @@ npm run build    # build de producción en dist/
 
 ## Uso de IA
 
-<!-- COMPLETAR A MANO: esta sección debe reflejar lo que TÚ hiciste. -->
 
-- Herramienta: [completar]
-- Partes generadas con IA: [completar]
-- Prompts reales usados: [completar]
-- Cómo verifiqué lo generado: [completar]
-- Qué escribí a mano: [completar]
+
+- Herramienta: Claude
+- Partes generadas con IA: Código
+- Prompts reales usados: "Metamos más música y mas instrumentos"
+- Cómo verifiqué lo generado: He abierto personalmente la página según cada cambio
 
 ## Autopsia
 
-<!-- COMPLETAR: las 2 decisiones más discutibles de tu código y la alternativa que descartaste. -->
 
-1. [Decisión 1] · Alternativa descartada: [completar]
-2. [Decisión 2] · Alternativa descartada: [completar]
+
+1. [Decisión 1] · Alternativa descartada: Que no se escuchase, solo poder ver el beat, era lo más sencillo, pero decidí que quedaba mejor con más música
+2. [Decisión 2] · Alternativa descartada: Tener el fondo de mas colores, se saturaba y decidí dejar los que están
