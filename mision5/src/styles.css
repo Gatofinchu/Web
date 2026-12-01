@@ -1,43 +1,69 @@
 @import "tailwindcss";
 
-/* Modo oscuro activado por la clase .dark en <html> (la controla main.js) */
+/* El modo oscuro se activa con la clase .dark en <html> */
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  /* Color: tokens propios de la marca Zumbido */
+  /* Color: paleta de marca "Zumbido" */
   --color-ink: #0d0b09;
   --color-paper: #fbf6ee;
   --color-surface: #ffffff;
-  --color-surface-dark: #17130f;
+  --color-night: #14100c;
+  --color-night-raised: #1e1812;
   --color-line: #e6dccd;
-  --color-line-dark: #3a3129;
-  --color-muted: #6b6258;
-  --color-muted-dark: #b3a89a;
-  --color-accent: #d9480f;
-  --color-accent-dark: #ffa35c;
+  --color-line-night: #3a3129;
+  --color-muted: #5f564c;
+  --color-muted-night: #b3a89a;
+  --color-accent: #c2410c;
+  --color-accent-night: #ffa35c;
   --color-accent-soft: #ffe3cf;
 
   /* Tipografía */
   --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 
-  /* Reto bonus: animación de entrada registrada como utilidad animate-rise */
+  /* Anchura de página */
+  --container-page: 72rem;
+
+  /* Sombras "pixel": sin difuminado, borde duro */
+  --shadow-pixel: 5px 5px 0 0 var(--color-ink);
+  --shadow-pixel-night: 5px 5px 0 0 var(--color-accent-night);
+
+  /* Animaciones registradas como utilidades (reto bonus) */
   --animate-rise: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-eq: eq var(--eq-speed, 0.9s) ease-in-out infinite alternate;
+  --animate-blink: blink 1s steps(2, start) infinite;
+
   @keyframes rise {
     from {
       opacity: 0;
-      transform: translateY(16px);
+      transform: translateY(18px);
     }
     to {
       opacity: 1;
       transform: none;
     }
   }
+  @keyframes eq {
+    from {
+      transform: scaleY(0.15);
+    }
+    to {
+      transform: scaleY(1);
+    }
+  }
+  @keyframes blink {
+    to {
+      visibility: hidden;
+    }
+  }
 }
 
-/* Respeta a quien pide menos movimiento */
+/* Quien pide menos movimiento no ve animaciones */
 @media (prefers-reduced-motion: reduce) {
-  .animate-rise {
+  .animate-rise,
+  .animate-eq,
+  .animate-blink {
     animation: none;
   }
 }

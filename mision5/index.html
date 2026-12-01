@@ -3,148 +3,177 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Zumbido: música sin letras que sigue el ritmo de tu sesión de código." />
     <title>Zumbido · Música para programar</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@400;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@400;500;700&display=swap"
       rel="stylesheet"
     />
+    <!-- Aplica el tema antes de pintar para evitar el parpadeo -->
+    <script>
+      try {
+        var t = localStorage.getItem('theme');
+        var dark = t ? t === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (dark) document.documentElement.classList.add('dark');
+      } catch (e) {}
+    </script>
   </head>
 
-  <body class="bg-paper font-display text-ink antialiased dark:bg-surface-dark dark:text-paper">
-    <header class="sticky top-0 z-10 border-b border-line bg-paper/90 backdrop-blur dark:border-line-dark dark:bg-surface-dark/90">
-      <nav class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-4">
-        <a href="#" class="font-mono text-lg font-bold tracking-tight">zumbido<span class="text-accent">_</span></a>
+  <body class="bg-paper font-display text-ink antialiased dark:bg-night dark:text-paper">
+    <a
+      href="#contenido"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-ink focus:px-4 focus:py-2 focus:text-paper"
+    >
+      Saltar al contenido
+    </a>
 
-        <ul class="hidden gap-8 text-sm md:flex">
-          <li><a href="#funciones" class="hover:text-accent">Funciones</a></li>
-          <li><a href="#precios" class="hover:text-accent">Precios</a></li>
-          <li><a href="#faq" class="hover:text-accent">Preguntas</a></li>
+    <!-- Cabecera -->
+    <header class="sticky top-0 z-40 border-b-2 border-ink bg-paper dark:border-line-night dark:bg-night">
+      <div class="mx-auto flex max-w-page items-center justify-between gap-3 px-5 py-3">
+        <a href="#" class="font-mono text-lg font-bold tracking-tight">
+          zumbido<span class="animate-blink text-accent dark:text-accent-night">_</span>
+        </a>
+
+        <nav class="hidden md:block" aria-label="Principal">
+          <ul class="flex gap-8 text-sm font-medium">
+            <li><a href="#funciones" class="hover:text-accent dark:hover:text-accent-night">Funciones</a></li>
+            <li><a href="#demo" class="hover:text-accent dark:hover:text-accent-night">Demo</a></li>
+            <li><a href="#precios" class="hover:text-accent dark:hover:text-accent-night">Precios</a></li>
+            <li><a href="#faq" class="hover:text-accent dark:hover:text-accent-night">Preguntas</a></li>
+          </ul>
+        </nav>
+
+        <div class="flex items-center gap-2">
+          <button
+            id="theme-toggle"
+            type="button"
+            aria-pressed="false"
+            class="rounded-md border-2 border-ink px-3 py-1.5 font-mono text-xs font-bold hover:bg-accent-soft dark:border-line-night dark:hover:bg-night-raised"
+          >
+            ☾ Oscuro
+          </button>
+          <button
+            id="menu-toggle"
+            type="button"
+            aria-expanded="false"
+            aria-controls="menu"
+            aria-label="Abrir menú"
+            class="rounded-md border-2 border-ink px-3 py-1.5 font-mono text-xs font-bold md:hidden dark:border-line-night"
+          >
+            Menú
+          </button>
+        </div>
+      </div>
+
+      <!-- Menú móvil -->
+      <nav id="menu" class="hidden border-t-2 border-ink md:hidden dark:border-line-night" aria-label="Móvil">
+        <ul class="mx-auto flex max-w-page flex-col px-5 py-2 text-base font-medium">
+          <li><a href="#funciones" class="block py-3">Funciones</a></li>
+          <li><a href="#demo" class="block py-3">Demo</a></li>
+          <li><a href="#precios" class="block py-3">Precios</a></li>
+          <li><a href="#faq" class="block py-3">Preguntas</a></li>
         </ul>
-
-        <button
-          id="theme-toggle"
-          type="button"
-          aria-pressed="false"
-          class="rounded-full border border-line px-4 py-2 font-mono text-xs hover:border-accent hover:text-accent dark:border-line-dark"
-        >
-          Modo oscuro
-        </button>
       </nav>
     </header>
 
-    <main>
-      <!-- Hero: columna única en móvil, dos columnas desde lg -->
-      <section class="mx-auto grid max-w-6xl items-center gap-10 px-5 py-16 md:py-24 lg:grid-cols-2">
+    <main id="contenido">
+      <!-- HERO -->
+      <section class="mx-auto grid max-w-page items-center gap-12 px-5 py-14 md:py-20 lg:grid-cols-[1.1fr_0.9fr]">
         <div class="animate-rise space-y-6">
-          <p class="font-mono text-xs uppercase tracking-widest text-accent dark:text-accent-dark">Beta cerrada · v0.1</p>
-          <h1 class="text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">
-            Música que no te saca del código.
+          <p
+            class="inline-block border-2 border-ink bg-accent-soft px-3 py-1 font-mono text-xs font-bold uppercase tracking-widest text-ink dark:border-accent-night dark:bg-night-raised dark:text-accent-night"
+          >
+            Beta cerrada · v0.1
+          </p>
+          <h1 class="text-4xl font-bold leading-[1.02] tracking-tight sm:text-6xl lg:text-7xl">
+            Música que no te saca del <span class="bg-ink px-2 text-paper dark:bg-accent-night dark:text-ink">código</span>.
           </h1>
-          <p class="max-w-prose text-base text-muted dark:text-muted-dark sm:text-lg">
-            Zumbido genera una banda sonora sin letras, adaptada al ritmo de tu sesión. Sin anuncios, sin pantallas que
+          <p class="max-w-prose text-lg text-muted dark:text-muted-night">
+            Zumbido genera una banda sonora sin letras que sigue el ritmo de tu sesión. Sin anuncios, sin pestañas que
             distraigan.
           </p>
-          <div class="flex flex-col gap-3 sm:flex-row">
+          <div class="flex flex-col gap-4 sm:flex-row">
             <a
               href="#precios"
-              class="rounded-md bg-accent px-6 py-3 text-center font-semibold text-white hover:opacity-90 dark:text-ink"
+              class="rounded-md border-2 border-ink bg-accent px-6 py-3 text-center font-bold text-white shadow-pixel transition-transform hover:-translate-y-0.5 dark:border-accent-night dark:bg-accent-night dark:text-ink dark:shadow-pixel-night"
             >
               Probar gratis 14 días
             </a>
             <a
-              href="#funciones"
-              class="rounded-md border border-line px-6 py-3 text-center font-semibold hover:border-accent dark:border-line-dark"
+              href="#demo"
+              class="rounded-md border-2 border-ink px-6 py-3 text-center font-bold hover:bg-accent-soft dark:border-line-night dark:hover:bg-night-raised"
             >
-              Ver cómo funciona
+              Escuchar la demo
             </a>
           </div>
+          <ul class="flex flex-wrap gap-x-6 gap-y-2 pt-2 font-mono text-xs text-muted dark:text-muted-night">
+            <li>✓ Sin tarjeta</li>
+            <li>✓ Sin permanencia</li>
+            <li>✓ Funciona offline</li>
+          </ul>
         </div>
 
-        <!-- Tarjeta visual decorativa: cuadrícula para la sensación "pixel" -->
+        <!-- Panel tipo reproductor -->
         <div
-          class="animate-rise relative aspect-square w-full max-w-md justify-self-center overflow-hidden rounded-2xl border border-line bg-surface p-6 dark:border-line-dark dark:bg-ink"
+          class="animate-rise w-full max-w-md justify-self-center border-2 border-ink bg-surface p-5 shadow-pixel dark:border-accent-night dark:bg-night-raised dark:shadow-pixel-night"
           style="animation-delay: 150ms"
           aria-hidden="true"
         >
-          <div class="grid h-full grid-cols-8 grid-rows-8 gap-1">
-            <span class="rounded-sm bg-accent-soft dark:bg-accent-dark/20"></span>
-            <span class="rounded-sm bg-accent/70"></span>
-            <span class="rounded-sm bg-accent-soft dark:bg-accent-dark/20"></span>
-            <span class="rounded-sm bg-accent"></span>
-            <span class="rounded-sm bg-accent-soft dark:bg-accent-dark/20"></span>
-            <span class="rounded-sm bg-accent/50"></span>
-            <span class="rounded-sm bg-accent-soft dark:bg-accent-dark/20"></span>
-            <span class="rounded-sm bg-accent/70"></span>
-            <span class="col-span-2 rounded-sm bg-accent/40"></span>
-            <span class="col-span-4 rounded-sm bg-accent-soft dark:bg-accent-dark/20"></span>
-            <span class="col-span-2 rounded-sm bg-accent"></span>
-            <span class="row-span-2 rounded-sm bg-accent/60"></span>
-            <span class="col-span-3 rounded-sm bg-accent-soft dark:bg-accent-dark/20"></span>
-            <span class="col-span-2 rounded-sm bg-accent/80"></span>
-            <span class="rounded-sm bg-accent-soft dark:bg-accent-dark/20"></span>
-            <span class="col-span-3 rounded-sm bg-accent/30"></span>
-            <span class="col-span-4 rounded-sm bg-accent-soft dark:bg-accent-dark/20"></span>
-            <span class="rounded-sm bg-accent"></span>
-            <span class="rounded-sm bg-accent/50"></span>
-            <span class="col-span-2 rounded-sm bg-accent-soft dark:bg-accent-dark/20"></span>
-            <span class="col-span-5 rounded-sm bg-accent/20"></span>
-            <span class="rounded-sm bg-accent/70"></span>
-            <span class="rounded-sm bg-accent-soft dark:bg-accent-dark/20"></span>
-            <span class="rounded-sm bg-accent"></span>
-            <span class="col-span-2 rounded-sm bg-accent-soft dark:bg-accent-dark/20"></span>
-            <span class="col-span-3 rounded-sm bg-accent/60"></span>
-            <span class="rounded-sm bg-accent-soft dark:bg-accent-dark/20"></span>
-            <span class="rounded-sm bg-accent/40"></span>
-            <span class="rounded-sm bg-accent-soft dark:bg-accent-dark/20"></span>
-            <span class="col-span-2 rounded-sm bg-accent"></span>
-            <span class="col-span-4 rounded-sm bg-accent-soft dark:bg-accent-dark/20"></span>
-            <span class="rounded-sm bg-accent/50"></span>
-            <span class="rounded-sm bg-accent-soft dark:bg-accent-dark/20"></span>
-            <span class="rounded-sm bg-accent"></span>
-            <span class="rounded-sm bg-accent-soft dark:bg-accent-dark/20"></span>
-            <span class="rounded-sm bg-accent/70"></span>
-            <span class="col-span-2 rounded-sm bg-accent-soft dark:bg-accent-dark/20"></span>
-            <span class="rounded-sm bg-accent/40"></span>
-            <span class="rounded-sm bg-accent-soft dark:bg-accent-dark/20"></span>
-            <span class="rounded-sm bg-accent"></span>
-            <span class="rounded-sm bg-accent-soft dark:bg-accent-dark/20"></span>
-            <span class="rounded-sm bg-accent/60"></span>
-            <span class="rounded-sm bg-accent-soft dark:bg-accent-dark/20"></span>
-            <span class="rounded-sm bg-accent"></span>
-            <span class="col-span-3 rounded-sm bg-accent-soft dark:bg-accent-dark/20"></span>
-            <span class="rounded-sm bg-accent/50"></span>
-            <span class="rounded-sm bg-accent-soft dark:bg-accent-dark/20"></span>
-            <span class="rounded-sm bg-accent/30"></span>
+          <div class="flex items-center justify-between font-mono text-xs text-muted dark:text-muted-night">
+            <span>● EN DIRECTO</span>
+            <span>sesión_042.zmb</span>
+          </div>
+          <div class="mt-4 flex h-40 items-end gap-1 border-y-2 border-line py-3 dark:border-line-night">
+            <span class="h-full flex-1 origin-bottom scale-y-50 rounded-sm bg-accent dark:bg-accent-night"></span>
+            <span class="h-full flex-1 origin-bottom scale-y-90 rounded-sm bg-accent dark:bg-accent-night"></span>
+            <span class="h-full flex-1 origin-bottom scale-y-60 rounded-sm bg-accent dark:bg-accent-night"></span>
+            <span class="h-full flex-1 origin-bottom scale-y-100 rounded-sm bg-accent dark:bg-accent-night"></span>
+            <span class="h-full flex-1 origin-bottom scale-y-40 rounded-sm bg-accent dark:bg-accent-night"></span>
+            <span class="h-full flex-1 origin-bottom scale-y-75 rounded-sm bg-accent dark:bg-accent-night"></span>
+            <span class="h-full flex-1 origin-bottom scale-y-50 rounded-sm bg-accent dark:bg-accent-night"></span>
+            <span class="h-full flex-1 origin-bottom scale-y-90 rounded-sm bg-accent dark:bg-accent-night"></span>
+          </div>
+          <div class="mt-4 flex items-center justify-between">
+            <div>
+              <p class="font-bold">Flujo profundo</p>
+              <p class="font-mono text-xs text-muted dark:text-muted-night">lo-fi · 82 BPM</p>
+            </div>
+            <span class="font-mono text-sm">12:48</span>
           </div>
         </div>
       </section>
 
-      <!-- Funciones: 1 columna en móvil, 2 en sm, 3 en lg -->
-      <section id="funciones" class="border-t border-line dark:border-line-dark">
-        <div class="mx-auto max-w-6xl px-5 py-16 md:py-24">
-          <h2 class="max-w-xl text-3xl font-bold tracking-tight sm:text-4xl">Tres cosas que hace bien.</h2>
+      <!-- FUNCIONES -->
+      <section id="funciones" class="border-t-2 border-ink dark:border-line-night">
+        <div class="mx-auto max-w-page px-5 py-16 md:py-24">
+          <p class="font-mono text-xs font-bold uppercase tracking-widest text-accent dark:text-accent-night">
+            // funciones
+          </p>
+          <h2 class="mt-3 max-w-xl text-3xl font-bold tracking-tight sm:text-5xl">Tres cosas que hace bien.</h2>
 
           <div class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            <article class="rounded-xl border border-line bg-surface p-6 dark:border-line-dark dark:bg-ink/40">
-              <p class="font-mono text-xs text-accent dark:text-accent-dark">01</p>
-              <h3 class="mt-4 text-xl font-semibold">Ritmo que sigue tu sesión</h3>
-              <p class="mt-2 text-muted dark:text-muted-dark">
-                Sube la intensidad cuando escribes y baja cuando revisas. No tienes que tocar nada.
+            <article class="border-2 border-ink bg-surface p-6 dark:border-line-night dark:bg-night-raised">
+              <p class="font-mono text-sm font-bold text-accent dark:text-accent-night">01</p>
+              <h3 class="mt-4 text-xl font-bold">Ritmo que sigue tu sesión</h3>
+              <p class="mt-2 text-muted dark:text-muted-night">
+                Sube la intensidad cuando escribes y la baja cuando revisas. No tienes que tocar nada.
               </p>
             </article>
-            <article class="rounded-xl border border-line bg-surface p-6 dark:border-line-dark dark:bg-ink/40">
-              <p class="font-mono text-xs text-accent dark:text-accent-dark">02</p>
-              <h3 class="mt-4 text-xl font-semibold">Sin letras, sin anuncios</h3>
-              <p class="mt-2 text-muted dark:text-muted-dark">
-                Nada que te haga leer en vez de programar. Ni un anuncio entre pistas.
+            <article class="border-2 border-ink bg-surface p-6 dark:border-line-night dark:bg-night-raised">
+              <p class="font-mono text-sm font-bold text-accent dark:text-accent-night">02</p>
+              <h3 class="mt-4 text-xl font-bold">Sin letras, sin anuncios</h3>
+              <p class="mt-2 text-muted dark:text-muted-night">
+                Nada que te haga leer en vez de programar. Ni un anuncio entre pistas en el plan Pro.
               </p>
             </article>
-            <article class="rounded-xl border border-line bg-surface p-6 sm:col-span-2 lg:col-span-1 dark:border-line-dark dark:bg-ink/40">
-              <p class="font-mono text-xs text-accent dark:text-accent-dark">03</p>
-              <h3 class="mt-4 text-xl font-semibold">Funciona sin conexión</h3>
-              <p class="mt-2 text-muted dark:text-muted-dark">
+            <article
+              class="border-2 border-ink bg-surface p-6 sm:col-span-2 lg:col-span-1 dark:border-line-night dark:bg-night-raised"
+            >
+              <p class="font-mono text-sm font-bold text-accent dark:text-accent-night">03</p>
+              <h3 class="mt-4 text-xl font-bold">Funciona sin conexión</h3>
+              <p class="mt-2 text-muted dark:text-muted-night">
                 Descargas la sesión una vez y suena igual en el tren, en el avión o en la biblioteca.
               </p>
             </article>
@@ -152,23 +181,72 @@
         </div>
       </section>
 
-      <!-- Precios: apilados en móvil, en fila desde md -->
-      <section id="precios" class="border-t border-line bg-surface dark:border-line-dark dark:bg-ink/40">
-        <div class="mx-auto max-w-6xl px-5 py-16 md:py-24">
-          <h2 class="text-3xl font-bold tracking-tight sm:text-4xl">Precio sencillo.</h2>
+      <!-- DEMO INTERACTIVA -->
+      <section id="demo" class="border-t-2 border-ink bg-ink text-paper dark:border-line-night dark:bg-night-raised">
+        <div class="mx-auto grid max-w-page gap-10 px-5 py-16 md:py-24 lg:grid-cols-2 lg:items-center">
+          <div class="space-y-4">
+            <p class="font-mono text-xs font-bold uppercase tracking-widest text-accent-night">// demo</p>
+            <h2 class="text-3xl font-bold tracking-tight sm:text-5xl">Mueve el tempo.</h2>
+            <p class="max-w-prose text-muted-night">
+              Así reacciona Zumbido: más pulsaciones por minuto, barras más rápidas. Prueba el control.
+            </p>
+          </div>
+
+          <div class="space-y-6 border-2 border-accent-night p-5">
+            <div id="eq" class="flex h-32 items-end gap-1" aria-hidden="true"></div>
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
+              <label for="bpm" class="font-mono text-sm">Tempo</label>
+              <input
+                id="bpm"
+                type="range"
+                min="60"
+                max="160"
+                value="82"
+                class="h-2 w-full flex-1 cursor-pointer accent-accent-night"
+              />
+              <output id="bpm-out" for="bpm" class="font-mono text-sm font-bold text-accent-night sm:w-24 sm:text-right">
+                82 BPM
+              </output>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PRECIOS -->
+      <section id="precios" class="border-t-2 border-ink dark:border-line-night">
+        <div class="mx-auto max-w-page px-5 py-16 md:py-24">
+          <p class="font-mono text-xs font-bold uppercase tracking-widest text-accent dark:text-accent-night">
+            // precios
+          </p>
+          <h2 class="mt-3 text-3xl font-bold tracking-tight sm:text-5xl">Precio sencillo.</h2>
 
           <div class="mt-12 flex flex-col gap-6 md:flex-row">
-            <div class="flex flex-1 flex-col rounded-xl border border-line p-8 dark:border-line-dark">
-              <h3 class="text-lg font-semibold">Gratis</h3>
-              <p class="mt-4 text-4xl font-bold">0 €</p>
-              <p class="mt-2 text-muted dark:text-muted-dark">Tres sesiones al día, con anuncios.</p>
-              <a href="#" class="mt-auto pt-8 font-semibold text-accent hover:underline dark:text-accent-dark">Empezar</a>
+            <div
+              class="flex flex-1 flex-col border-2 border-ink bg-surface p-8 dark:border-line-night dark:bg-night-raised"
+            >
+              <h3 class="text-lg font-bold">Gratis</h3>
+              <p class="mt-4 text-5xl font-bold">0 €</p>
+              <p class="mt-3 text-muted dark:text-muted-night">Tres sesiones al día, con anuncios.</p>
+              <a
+                href="#"
+                class="mt-auto border-2 border-ink px-4 py-3 text-center font-bold hover:bg-accent-soft dark:border-line-night dark:hover:bg-night"
+              >
+                Empezar
+              </a>
             </div>
-            <div class="flex flex-1 flex-col rounded-xl border-2 border-accent p-8">
-              <h3 class="text-lg font-semibold">Pro</h3>
-              <p class="mt-4 text-4xl font-bold">4 €<span class="text-base font-normal text-muted dark:text-muted-dark"> / mes</span></p>
-              <p class="mt-2 text-muted dark:text-muted-dark">Sesiones ilimitadas, sin anuncios y modo offline.</p>
-              <a href="#" class="mt-auto rounded-md bg-accent px-4 py-3 text-center font-semibold text-white hover:opacity-90 dark:text-ink">
+            <div
+              class="flex flex-1 flex-col border-2 border-ink bg-accent-soft p-8 shadow-pixel dark:border-accent-night dark:bg-night-raised dark:shadow-pixel-night"
+            >
+              <p class="font-mono text-xs font-bold uppercase text-accent dark:text-accent-night">Más popular</p>
+              <h3 class="mt-1 text-lg font-bold">Pro</h3>
+              <p class="mt-4 text-5xl font-bold">
+                4 €<span class="text-base font-normal text-muted dark:text-muted-night"> / mes</span>
+              </p>
+              <p class="mt-3 text-muted dark:text-muted-night">Sesiones ilimitadas, sin anuncios y modo offline.</p>
+              <a
+                href="#"
+                class="mt-auto border-2 border-ink bg-accent px-4 py-3 text-center font-bold text-white dark:border-accent-night dark:bg-accent-night dark:text-ink"
+              >
                 Probar 14 días
               </a>
             </div>
@@ -176,27 +254,49 @@
         </div>
       </section>
 
-      <section id="faq" class="border-t border-line dark:border-line-dark">
+      <!-- FAQ -->
+      <section id="faq" class="border-t-2 border-ink dark:border-line-night">
         <div class="mx-auto max-w-3xl px-5 py-16 md:py-24">
-          <h2 class="text-3xl font-bold tracking-tight sm:text-4xl">Preguntas frecuentes</h2>
-          <dl class="mt-10 divide-y divide-line dark:divide-line-dark">
-            <div class="py-6">
-              <dt class="font-semibold">¿Funciona con mi editor?</dt>
-              <dd class="mt-2 text-muted dark:text-muted-dark">Es una web: suena en cualquier navegador moderno.</dd>
-            </div>
-            <div class="py-6">
-              <dt class="font-semibold">¿Puedo cancelar cuando quiera?</dt>
-              <dd class="mt-2 text-muted dark:text-muted-dark">Sí. No hay permanencia.</dd>
-            </div>
-          </dl>
+          <p class="font-mono text-xs font-bold uppercase tracking-widest text-accent dark:text-accent-night">
+            // preguntas
+          </p>
+          <h2 class="mt-3 text-3xl font-bold tracking-tight sm:text-5xl">Preguntas frecuentes</h2>
+
+          <div class="mt-10 divide-y-2 divide-line border-y-2 border-line dark:divide-line-night dark:border-line-night">
+            <details class="group py-5">
+              <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-bold">
+                ¿Funciona con mi editor?
+                <span class="font-mono text-accent group-open:rotate-45 dark:text-accent-night">+</span>
+              </summary>
+              <p class="mt-3 text-muted dark:text-muted-night">Es una web: suena en cualquier navegador moderno.</p>
+            </details>
+            <details class="group py-5">
+              <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-bold">
+                ¿Puedo cancelar cuando quiera?
+                <span class="font-mono text-accent group-open:rotate-45 dark:text-accent-night">+</span>
+              </summary>
+              <p class="mt-3 text-muted dark:text-muted-night">Sí. No hay permanencia ni penalización.</p>
+            </details>
+            <details class="group py-5">
+              <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-bold">
+                ¿Qué pasa con mis datos?
+                <span class="font-mono text-accent group-open:rotate-45 dark:text-accent-night">+</span>
+              </summary>
+              <p class="mt-3 text-muted dark:text-muted-night">
+                Nada: es un producto ficticio para una práctica y no recoge ningún dato.
+              </p>
+            </details>
+          </div>
         </div>
       </section>
     </main>
 
-    <footer class="border-t border-line dark:border-line-dark">
-      <div class="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-8 text-sm text-muted sm:flex-row sm:items-center sm:justify-between dark:text-muted-dark">
-        <p class="font-mono">© 2026 Zumbido. Producto ficticio para la práctica M5.</p>
-        <p>Hecho con Tailwind CSS v4.</p>
+    <footer class="border-t-2 border-ink dark:border-line-night">
+      <div
+        class="mx-auto flex max-w-page flex-col gap-3 px-5 py-8 font-mono text-xs text-muted sm:flex-row sm:items-center sm:justify-between dark:text-muted-night"
+      >
+        <p>© 2026 Zumbido · Producto ficticio para la práctica M5.</p>
+        <p>Hecho con Tailwind CSS v4</p>
       </div>
     </footer>
 
