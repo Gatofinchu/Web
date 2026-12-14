@@ -1,0 +1,113 @@
+:root {
+  --fondo: #0f1419;
+  --superficie: #1a2230;
+  --texto: #e6edf3;
+  --suave: #8b98a8;
+  --acento: #5eead4;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  background: var(--fondo);
+  color: var(--texto);
+  line-height: 1.5;
+}
+
+a {
+  color: var(--acento);
+}
+
+.cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid #243040;
+}
+
+.marca {
+  font-weight: 700;
+  text-decoration: none;
+  color: var(--texto);
+}
+
+.contenido {
+  max-width: 56rem;
+  margin: 0 auto;
+  padding: 2rem 1.25rem;
+}
+
+.grid {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 640px) {
+  .grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.ficha {
+  background: var(--superficie);
+  border: 1px solid #243040;
+  border-radius: 0.5rem;
+  padding: 1.25rem;
+}
+
+.rol {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--suave);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.formulario {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 2rem;
+  max-width: 28rem;
+}
+
+.formulario input,
+.formulario select,
+.formulario textarea {
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.375rem;
+  border: 1px solid #243040;
+  background: var(--superficie);
+  color: var(--texto);
+  font: inherit;
+}
+
+.formulario button {
+  padding: 0.6rem 1rem;
+  border: 0;
+  border-radius: 0.375rem;
+  background: var(--acento);
+  color: #0f1419;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.formulario button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.error {
+  color: #f87171;
+}
+
+.ok {
+  color: var(--acento);
+}
