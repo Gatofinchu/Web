@@ -1,12 +1,15 @@
 import Link from 'next/link';
 
-// Se muestra cuando una ruta no existe o cuando una página llama a notFound().
+// 404 global: rutas que no existen en la app.
 export default function NotFound() {
   return (
-    <section>
-      <h1>Esta sección no está en el mapa</h1>
-      <p>La ruta que buscas no existe en la nave.</p>
-      <Link href="/">Volver al inicio</Link>
-    </section>
+    <div className="aviso">
+      <p className="mono suave">ERROR 404</p>
+      <h1>Señal perdida</h1>
+      <p className="suave">Esta página no está en ninguna órbita conocida.</p>
+      <Link href="/" className="boton">
+        Volver al centro de control
+      </Link>
+    </div>
   );
 }
