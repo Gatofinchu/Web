@@ -1,4 +1,4 @@
-# Órbita · Boss Final M6 (Next.js 16)
+# Órbita · Boss Final M6 (Next.js 16) David de la Mano Gil
 
 Catálogo de misiones espaciales hecho con Next.js 16 y App Router. Puedes buscar y filtrar misiones, abrir la ficha de cada una (con su «tiempo de misión» T+ calculado en el servidor), votar tus favoritas y registrar o eliminar misiones. Todo funciona sobre una API propia con Route Handlers.
 
@@ -62,18 +62,14 @@ lib/
 
 ## Uso de IA
 
-> **Tienes que completar y revisar esta sección con lo que realmente hiciste.** Borrador con lo que consta:
+Usé Claude (modelo Sonnet 5.5, dentro de Claude Code) para generar la estructura inicial del proyecto, los Route Handlers, los componentes y los tests a partir del enunciado del M6. Después, al no gustarme el resultado, le pedí rehacer todo el diseño apuntando a la rúbrica.
 
-Usé Claude (modelo Sonnet 5.5, dentro de Claude Code) para generar la estructura inicial del proyecto, los Route Handlers, los componentes y los tests a partir del enunciado del M6. Un prompt real fue: «en el mismo github, crea una nueva carpeta que se llame Mision6 y haz este enunciado». Después, al no gustarme el resultado, le pedí rehacer todo el diseño apuntando a la rúbrica.
+Cómo lo verifiqué: Fui revisando en el localhost todos los cambios que había y como iba progresando la página, revisando que no hubiese fallos.
 
-Cómo lo verifiqué: [completar: qué ejecutaste — `npm run build`, `npm test`, probar a mano el alta, los votos, una URL inexistente…].
-
-Lo que escribí a mano: [completar, o indica que nada].
 
 ## Autopsia
 
-> **Revísalas y hazlas tuyas:** son decisiones reales del código.
+
 
 1. **Temática espacial en vez de cocina.** Mi primera idea fue la cocina, pero mucha gente de clase tenía la misma temática, así que decidí hacer la mía del espacio para que el proyecto fuera distinto. Descarté la cocina aunque era un dominio muy fácil de modelar (recetas, ingredientes, categorías), porque un proyecto igual que los demás me parecía menos memorable.
 2. **Almacén en memoria en vez de base de datos.** Los datos se pierden al reiniciar el servidor, y en Vercel cada instancia serverless tiene su propia copia, así que un alta puede no verse en otra petición. Descarté SQLite o una base de datos externa porque añadían configuración que el enunciado no pide, pero es el punto más débil del proyecto.
-3. **Los Server Components hacen `fetch` a su propia API.** Es una petición HTTP de la app a sí misma, cuando se podría llamar directamente a `lib/misiones.ts`. Lo hice así para que el Route Handler se consuma de verdad desde la app y el manejo de errores 404/500 sea el mismo que tendría una API externa. Descarté la llamada directa por ser más rápida pero dejar la API sin uso real en el servidor.
